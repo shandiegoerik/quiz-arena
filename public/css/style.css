@@ -19,6 +19,7 @@
   --font-num: "Rajdhani", "Plus Jakarta Sans", sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
