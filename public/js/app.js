@@ -58,7 +58,8 @@ function loadSession() {
 
 function connectSocket() {
   if (state.socket) state.socket.disconnect();
-  const socket = io({ auth: { token: state.token }, reconnectionAttempts: Infinity, reconnectionDelay: 800 });
+  const BASE_PATH = location.pathname.startsWith('/quiz-arena') ? '/quiz-arena' : '';
+  const socket = io({ auth: { token: state.token }, path: `${BASE_PATH}/socket.io`, reconnectionAttempts: Infinity, reconnectionDelay: 800 });
   state.socket = socket;
   socket.on('connect', () => {
     $('connBanner').hidden = true;
@@ -401,7 +402,7 @@ async function boot() {
   document.body.classList.toggle('reduced-motion', state.reducedMotion);
   $('btnMute').textContent = state.muted ? '🔇' : '🔊';
   try {
-    const data = await api('/api/categories');
+    const data = await api('api/categories');
     state.categories = data.categories;
     state.avatars = data.avatars;
     state.selectedAvatar = data.avatars[0];
@@ -435,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('btnGuestStart').addEventListener('click', async () => {
     try {
-      const data = await api('/api/auth/guest', {
+      const data = await api('api/auth/guest', {
         method: 'POST',
         body: JSON.stringify({ nickname: $('inputNickname').value, avatar: state.selectedAvatar })
       });
@@ -467,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const code = $('inputCode').value.replace(/\D/g, '').slice(0, 6);
     if (code.length !== 6) return toast('Kode room harus 6 digit.');
     try {
-      await api('/api/rooms/join', { method: 'POST', body: JSON.stringify({ code }) });
+      await api('api/rooms/join', { method: 'POST', body: JSON.stringify({ code }) });
       state.socket.emit('room:join', { code });
     } catch (e) { toast(e.message); }
   });
