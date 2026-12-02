@@ -75,7 +75,8 @@ function createApp({ dbPath, bankPath, adminToken, now = Date.now } = {}) {
     res.setHeader('Referrer-Policy', 'no-referrer');
     next();
   });
-  app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h', index: 'index.html' }));
+  const BASE_PATH = String(process.env.BASE_PATH || '').replace(/\/$/, '');
+  app.use(BASE_PATH || '/', express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h', index: 'index.html' }));
 
   // ---- simple in-memory rate limits (join / guest / answer) ----
   const buckets = new Map();
@@ -88,11 +89,11 @@ function createApp({ dbPath, bankPath, adminToken, now = Date.now } = {}) {
   }
 
   // ---- REST API ----
-  app.get('/api/health', (req, res) => {
+  app.get(`${BASE_PATH}/api/health`, (req, res) => {
     res.json({ ok: true, rooms: rooms.size, questions: db.prepare('SELECT COUNT(*) AS n FROM questions').get().n });
   });
 
-  app.post('/api/auth/guest', (req, res) => {
+  app.post(`${BASE_PATH}/api/auth/guest`, (req, res) => {
     if (rateLimited(`guest:${req.ip}`, Number(process.env.QA_GUEST_RATE_LIMIT || 20), 60000)) return res.status(429).json({ error: 'Terlalu banyak percobaan. Coba lagi sebentar.' });
     const nickname = cleanNickname(req.body && req.body.nickname);
     const avatar = AVATARS.includes(req.body && req.body.avatar) ? req.body.avatar : AVATARS[0];
@@ -104,11 +105,11 @@ function createApp({ dbPath, bankPath, adminToken, now = Date.now } = {}) {
     return res.json({ user: { id, nickname, avatar }, token });
   });
 
-  app.get('/api/categories', (req, res) => {
+  app.get(`${BASE_PATH}/api/categories`, (req, res) => {
     res.json({ categories: listCategories(db), avatars: AVATARS, questionCounts: QUESTION_COUNTS, timers: TIMERS });
   });
 
-  app.post('/api/rooms/join', (req, res) => {
+  app.post(`${BASE_PATH}/api/rooms/join`, (req, res) => {
     if (rateLimited(`join:${req.ip}`, 30, 60000)) return res.status(429).json({ error: 'Terlalu banyak percobaan kode. Tunggu sebentar.' });
     const code = String((req.body && req.body.code) || '').replace(/\D/g, '').slice(0, 6);
     const room = rooms.get(code);
@@ -117,7 +118,7 @@ function createApp({ dbPath, bankPath, adminToken, now = Date.now } = {}) {
     return res.json({ ok: true, code, phase: room.phase });
   });
 
-  app.post('/api/admin/questions/import', (req, res) => {
+  app.post(`${BASE_PATH}/api/admin/questions/import`, (req, res) => {
     if (!adminToken) return res.status(503).json({ error: 'Admin import nonaktif (ADMIN_TOKEN belum diset).' });
     if (req.get('x-admin-token') !== adminToken) return res.status(401).json({ error: 'Token admin salah.' });
     const bank = req.body || {};
@@ -126,7 +127,7 @@ function createApp({ dbPath, bankPath, adminToken, now = Date.now } = {}) {
     return res.json({ ok: true, report });
   });
 
-  app.get('/api/matches/:id', (req, res) => {
+  app.get(`${BASE_PATH}/api/matches/:id`, (req, res) => {
     const match = db.prepare('SELECT * FROM matches WHERE id = ?').get(req.params.id);
     if (!match) return res.status(404).json({ error: 'Match tidak ditemukan.' });
     const players = db.prepare('SELECT nickname, avatar, score, correct_count, total_correct_ms, rank FROM match_players WHERE match_id = ? ORDER BY rank, score DESC').all(req.params.id);
@@ -135,7 +136,7 @@ function createApp({ dbPath, bankPath, adminToken, now = Date.now } = {}) {
 
   // ---- rooms / realtime ----
   const server = http.createServer(app);
-  const io = new Server(server, { cors: { origin: false } });
+  const io = new Server(server, { cors: { origin: false }, path: `${BASE_PATH}/socket.io` });
   const rooms = new Map();
 
   function roomCapacity(room) {
