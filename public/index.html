@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Arena — Think Fast. Beat Your Friends.</title>
+<meta name="description" content="Game trivia multiplayer: buat room, undang teman lewat link, jawab cepat, rebut podium. Tanpa daftar akun.">
+<meta name="theme-color" content="#0B1026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">QA</span><span class="brand-name">Quiz Arena</span></div>
+  <div class="topbar-actions">
+    <button id="btnMute" class="icon-btn" aria-label="Matikan suara" title="Suara">🔊</button>
+    <button id="btnMotion" class="icon-btn" aria-label="Kurangi animasi" title="Animasi">✨</button>
+    <div id="profileChip" class="profile-chip" hidden><span id="profileAvatar"></span><span id="profileName"></span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <div id="connBanner" class="conn-banner" hidden>Menyambungkan ulang…</div>
+
+  <!-- Splash -->
+  <section id="screenSplash" class="screen center">
+    <div class="logo-big">Quiz<span>Arena</span></div>
+    <p class="tagline">Think Fast. Beat Your Friends.</p>
+    <div class="loader" aria-label="Memuat"></div>
+    <p id="splashMsg" class="muted">Menyiapkan arena…</p>
+    <button id="btnSplashRetry" class="btn primary" hidden>Coba Lagi</button>
+  </section>
+
+  <!-- Onboarding -->
+  <section id="screenOnboarding" class="screen" hidden>
+    <h1 class="h-display">Siapa namamu, Champion?</h1>
+    <p class="muted">Main langsung sebagai guest. Tanpa daftar, tanpa ribet.</p>
+    <label class="field-label" for="inputNickname">Nickname</label>
+    <input id="inputNickname" class="input" maxlength="20" placeholder="Contoh: Erik" autocomplete="nickname">
+    <label class="field-label">Pilih avatar</label>
+    <div id="avatarGrid" class="avatar-grid" role="radiogroup" aria-label="Pilih avatar"></div>
+    <button id="btnGuestStart" class="btn primary big">Masuk Arena</button>
+  </section>
+
+  <!-- Home -->
+  <section id="screenHome" class="screen" hidden>
+    <h1 class="h-display">Siap bertarung?</h1>
+    <p class="muted">700 soal • 7 kategori • 2–8 pemain per room</p>
+    <div class="mode-grid">
+      <button id="btnSolo" class="mode-card accent-sky">
+        <span class="mode-icon">🎯</span><span class="mode-title">Solo Training</span>
+        <span class="mode-desc">Latihan sendiri, lawan waktu</span>
+      </button>
+      <button id="btnCreateOpen" class="mode-card accent-violet">
+        <span class="mode-icon">👑</span><span class="mode-title">Buat Room</span>
+        <span class="mode-desc">Jadi host, undang teman</span>
+      </button>
+      <button id="btnJoinOpen" class="mode-card accent-gold">
+        <span class="mode-icon">🔑</span><span class="mode-title">Gabung Room</span>
+        <span class="mode-desc">Masukkan kode 6 digit</span>
+      </button>
+    </div>
+    <h2 class="h-section">Kategori</h2>
+    <div id="categoryGrid" class="category-grid"></div>
+  </section>
+
+  <!-- Create room -->
+  <section id="screenCreate" class="screen" hidden>
+    <button class="btn ghost small back-btn" data-back>← Kembali</button>
+    <h1 class="h-display">Pengaturan Room</h1>
+    <label class="field-label" for="selMode">Mode</label>
+    <select id="selMode" class="input">
+      <option value="party">Party Classic (2–8 pemain)</option>
+      <option value="duel">Duel (2 pemain)</option>
+    </select>
+    <label class="field-label" for="selCategory">Kategori</label>
+    <select id="selCategory" class="input"></select>
+    <label class="field-label" for="selDifficulty">Tingkat kesulitan</label>
+    <select id="selDifficulty" class="input">
+      <option value="all">Campuran</option>
+      <option value="easy">Mudah</option>
+      <option value="medium">Sedang</option>
+      <option value="hard">Sulit</option>
+    </select>
+    <div class="row2">
+      <div>
+        <label class="field-label" for="selCount">Jumlah soal</label>
+        <select id="selCount" class="input"></select>
+      </div>
+      <div>
+        <label class="field-label" for="selTimer">Timer / soal</label>
+        <select id="selTimer" class="input"></select>
+      </div>
+    </div>
+    <button id="btnCreateRoom" class="btn primary big">Buat Room</button>
+  </section>
+
+  <!-- Join room -->
+  <section id="screenJoin" class="screen" hidden>
+    <button class="btn ghost small back-btn" data-back>← Kembali</button>
+    <h1 class="h-display">Gabung Room</h1>
+    <label class="field-label" for="inputCode">Kode room 6 digit</label>
+    <input id="inputCode" class="input code-input" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+    <button id="btnJoinRoom" class="btn primary big">Gabung</button>
+    <p class="muted small">Punya link undangan? Tempel saja di kolom kode, angkanya kami ambil otomatis.</p>
+  </section>
+
+  <!-- Lobby -->
+  <section id="screenLobby" class="screen" hidden>
+    <div class="lobby-head">
+      <div>
+        <div class="muted small">Kode room</div>
+        <div id="lobbyCode" class="room-code">------</div>
+      </div>
+      <div class="lobby-actions">
+        <button id="btnCopyLink" class="btn secondary small">Salin Link</button>
+        <a id="btnWhatsApp" class="btn whatsapp small" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+    <div id="lobbySettings" class="settings-summary"></div>
+    <h2 class="h-section">Pemain <span id="lobbyCount" class="muted"></span></h2>
+    <div id="playerSlots" class="player-slots"></div>
+    <div id="hostControls" hidden>
+      <details class="settings-details">
+        <summary>Ubah pengaturan (host)</summary>
+        <label class="field-label" for="selMode2">Mode</label>
+        <select id="selMode2" class="input">
+          <option value="party">Party Classic (2–8 pemain)</option>
+          <option value="duel">Duel (2 pemain)</option>
+        </select>
+        <label class="field-label" for="selCategory2">Kategori</label>
+        <select id="selCategory2" class="input"></select>
+        <label class="field-label" for="selDifficulty2">Tingkat kesulitan</label>
+        <select id="selDifficulty2" class="input">
+          <option value="all">Campuran</option>
+          <option value="easy">Mudah</option>
+          <option value="medium">Sedang</option>
+          <option value="hard">Sulit</option>
+        </select>
+        <div class="row2">
+          <div><label class="field-label" for="selCount2">Jumlah soal</label><select id="selCount2" class="input"></select></div>
+          <div><label class="field-label" for="selTimer2">Timer / soal</label><select id="selTimer2" class="input"></select></div>
+        </div>
+        <button id="btnApplySettings" class="btn secondary">Terapkan Pengaturan</button>
+      </details>
+      <button id="btnStartMatch" class="btn primary big">Mulai Pertandingan</button>
+    </div>
+    <button id="btnReady" class="btn primary big" hidden>Siap!</button>
+    <p id="lobbyHint" class="muted center"></p>
+    <button id="btnLeaveRoom" class="btn ghost">Keluar Room</button>
+  </section>
+
+  <!-- Game -->
+  <section id="screenGame" class="screen" hidden>
+    <div class="game-hud">
+      <div class="hud-item"><span class="hud-label">Soal</span><span id="hudRound" class="hud-value">1/10</span></div>
+      <div class="hud-item timer-wrap">
+        <div class="timer-bar"><div id="timerFill"></div></div>
+        <span id="hudTimer" class="hud-value timer-num">15</span>
+      </div>
+      <div class="hud-item"><span class="hud-label">Skor</span><span id="hudScore" class="hud-value">0</span></div>
+    </div>
+    <div id="opponentChips" class="opponent-chips"></div>
+    <div id="countdownOverlay" class="countdown-overlay" hidden><span id="countdownNum">3</span></div>
+    <div id="questionCard" class="question-card">
+      <div id="questionMeta" class="question-meta"></div>
+      <h2 id="questionText" class="question-text">…</h2>
+      <div id="optionsGrid" class="options-grid"></div>
+      <p id="answerStatus" class="answer-status" aria-live="polite"></p>
+    </div>
+    <div id="revealPanel" class="reveal-panel" hidden>
+      <h3 id="revealTitle"></h3>
+      <p id="revealDetail"></p>
+      <div id="revealStandings" class="standings"></div>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="screenResult" class="screen" hidden>
+    <h1 class="h-display center">🏆 Hasil Pertandingan</h1>
+    <div id="podium" class="podium"></div>
+    <div id="resultStandings" class="standings"></div>
+    <button id="btnRematch" class="btn primary big">Rematch</button>
+    <button id="btnResultHome" class="btn ghost">Kembali ke Home</button>
+  </section>
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
